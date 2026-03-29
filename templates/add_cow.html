@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}เพิ่มข้อมูลวัว{% endblock %}
+
+{% block head_extra %}
+<style>
+  .form-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  
+  .form-image {
+    flex: 1 1 40%;
+    background: url("{{ url_for('static', filename='images/bg_cow.jpg') }}") center/cover no-repeat;
+    min-height: 300px;
+  }
+
+  .form-card {
+    flex: 1 1 60%;
+    padding: 30px;
+    color: #f8f9fa;
+  }
+
+  .form-card h4 {
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #b5e61d;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+    text-align: center;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: #f1f1f1;
+  }
+
+  .form-control, .form-select {
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #b5e61d;
+    box-shadow: 0 0 8px rgba(181,230,29,0.6);
+  }
+  option { color: #000; }
+
+  .btn-custom {
+    background: linear-gradient(45deg, #81b214, #b5e61d);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+  .btn-custom:hover {
+    background: linear-gradient(45deg, #6da80c, #a7dc0f);
+    box-shadow: 0 5px 15px rgba(181,230,29,0.5);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+  <div class="form-image"></div>
+
+  <div class="form-card">
+    <h4>➕ เพิ่มข้อมูลวัว</h4>
+    <form method="POST" action="{{ url_for('add_cow') }}">
+      <div class="mb-3">
+        <label for="rfid_tag" class="form-label">🐄 RFID Tag</label>
+        <input type="text" class="form-control" id="rfid_tag" name="rfid_tag" placeholder="โปรดแตะบัตร" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="cow_name" class="form-label">📛 ชื่อวัว</label>
+        <input type="text" class="form-control" id="cow_name" name="cow_name" placeholder="กรุณากรอกข้อมูล" required>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="gender" class="form-label">⚧ เพศ</label>
+          <select class="form-select" id="gender" name="gender">
+            <option value="">เลือกข้อมูล</option>
+            <option value="เมีย">เมีย</option>
+            <option value="ผู้">ผู้</option>
+          </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="breed" class="form-label">🌱 สายพันธุ์</label>
+          <select class="form-select" id="breed" name="breed">
+            <option value="">เลือกข้อมูล</option>
+            <option value="บราห์มัน">บราห์มัน</option>
+            <option value="อินดูบราซิล">อินดูบราซิล</option>
+            <option value="ไทยกลาง">ไทยกลาง</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label for="birthdate" class="form-label">🎂 วันเกิด</label>
+          <input type="date" class="form-control" id="birthdate" name="birthdate">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="weight" class="form-label">⚖️ น้ำหนัก (กก.)</label>
+          <input type="number" step="0.1" class="form-control" id="weight" name="weight" placeholder="กรุณากรอกข้อมูล">
+        </div>
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-custom">✅ บันทึกข้อมูลวัว</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

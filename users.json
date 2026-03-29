@@ -1,0 +1,34 @@
+{
+    "admin": {
+        "role": "admin",
+        "fullname": "ผู้ดูแลระบบ",
+        "phone": "0993315977",
+        "birthdate": "22-04-2547",
+        "address": "102",
+        "password_hash": "scrypt:32768:8:1$0GI9dkuOqvAyqomP$148036143b1a5cd1950d352ae92487c3717cb245f618bcd1e1be6a48ab9eff1c77571710cd9cee8007be0c2219ead35892e10d9269ac7456689ce80f11acc299"
+    },
+    "user1": {
+        "role": "user",
+        "fullname": "pongsatorn1",
+        "phone": "0812433450",
+        "birthdate": "2000-05-15",
+        "address": "186 ",
+        "password_hash": "scrypt:32768:8:1$KU20IJ0KllT1DXLB$b8d0b2b1da54ce30a6ee0dafb2d5a229e25c9dc728aa7afabc9513d8d74e1dfd5ae944794d1ef78fe084d6046af980ec32bad5502ffc5e52892bca5ca521c006"
+    },
+    "superadmin": {
+        "role": "superadmin",
+        "fullname": "ผู้ดูแลสูงสุด",
+        "phone": "0879130048",
+        "birthdate": "2000-01-01",
+        "address": "กรุงเทพ",
+        "password_hash": "scrypt:32768:8:1$DLM3MzvIkONmMLlg$901a54143589fd8ca7fbf38aa1ebe1c46769cda36ef883eb4f04ac95c2c5a1cddf37bfe2d8e91c4a9be98d3ed021bc0cfef263e0032a8077f676b336b1cd9018"
+    },
+    "user2": {
+        "password_hash": "scrypt:32768:8:1$JYusZd9tGygRdY25$530c4213d3e3679567fd65ff2b5f06db02affa2060a444d44418af39bc7d39c1232a22812a3d7deb5a5590979f80b70b9254dc93b1c2ff58d044e207feefd3a5",
+        "role": "user",
+        "fullname": "จีน อยู่นาน",
+        "phone": "0943213212",
+        "birthdate": "2003-02-27",
+        "address": "16/9"
+    }
+}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}กล้องเรียลไทม์{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+ 
+  <h3 class="mb-4 realtime-title"><i class="bi bi-camera-video-fill"></i> กล้องเรียลไทม์</h3>
+
+ 
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="glass-card text-center p-3">
+        <h5 class="fw-bold text-light mb-2">📷 กล้อง Raspberry (RGB)</h5>
+        <img src="{{ pi_stream_base }}/video_feed" class="camera-feed" />
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="glass-card text-center p-3">
+        <h5 class="fw-bold text-light mb-2">🌡️ กล้องอินฟราเรด MLX90640 (Thermal)</h5>
+        <img src="{{ pi_stream_base }}/thermal_feed" class="camera-feed" />
+      </div>
+    </div>
+  </div>
+
+ 
+  <div class="glass-card mt-4 p-3">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+      <h5 class="fw-bold text-light mb-0"><i class="bi bi-info-circle-fill"></i> ข้อมูลวัวล่าสุดที่สแกน</h5>
+      <button id="btn-clear" type="button" class="btn btn-sm btn-outline-light">ล้างข้อมูล</button>
+    </div>
+
+    <div class="row g-3" id="cow-card">
+      <div class="col-md-4">
+        <div class="info-box"><span>🏷️ RFID</span><span id="rfid_tag">—</span></div>
+        <div class="info-box"><span>🐄 ชื่อวัว</span><span id="cow_name">—</span></div>
+        <div class="info-box"><span>♂️ เพศ</span><span id="gender">—</span></div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-box"><span>🧬 สายพันธุ์</span><span id="breed">—</span></div>
+        <div class="info-box"><span>🎂 อายุ</span><span id="age_years">—</span></div>
+        <div class="info-box"><span>⚖️ น้ำหนัก</span><span id="weight">—</span></div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-box"><span>🌡️ อุณหภูมิ</span><span id="temperature">—</span></div>
+        <div class="info-box"><span>📊 สถานะ</span><span id="status" class="badge bg-secondary">—</span></div>
+        <div class="info-box"><span>⏰ เวลา</span><span id="timestamp">—</span></div>
+      </div>
+    </div>
+
+    <small class="text-light opacity-75 d-block mt-2">แตะบัตร RFID เพื่อแสดงข้อมูล…</small>
+  </div>
+</div>
+
+<style>
+
+.realtime-title {
+  color: #b5e61d; 
+  font-weight: 700;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+}
+
+
+.glass-card {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #f8f9fa;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+}
+
+
+.camera-feed {
+  width: 100%;
+  max-width: 380px;
+  height: 270px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #000;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+
+
+.info-box {
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 500;
+  color: #f1f1f1;
+}
+.info-box span:last-child {
+  font-weight: 600;
+  color: #b5e61d;
+}
+</style>
+
+<script>
+  let lastKey = null;
+  function setField(id, val, suffix="") {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = (val !== null && val !== undefined && val !== "")
+      ? (suffix ? `${val} ${suffix}` : val) : "—";
+  }
+  function setStatus(statusText, temperature) {
+    const el = document.getElementById('status');
+    if (!el) return;
+    let cls = "badge px-3 py-2 ";
+    if (temperature !== null && !isNaN(temperature)) {
+      cls += (Number(temperature) >= 41) ? "bg-danger" : "bg-success";
+    } else {
+      cls += "bg-secondary";
+    }
+    el.className = cls;
+    el.textContent = statusText || "—";
+  }
+  function clearCard() {
+    ['rfid_tag','cow_name','gender','breed','age_years','weight','temperature','timestamp']
+      .forEach(id => setField(id, null));
+    setStatus(null, null);
+    lastKey = null;
+  }
+  async function loadRFID() {
+    try {
+      const res = await fetch("{{ url_for('rfid_status') }}", { cache: "no-store" });
+      const data = await res.json();
+      if (!data.ok || !data.has_data) return;
+      const newKey = `${data.id}|${data.timestamp}`;
+      if (newKey === lastKey) return;
+      setField('rfid_tag', data.rfid_tag);
+      setField('cow_name', data.cow_name);
+      setField('gender', data.gender);
+      setField('breed', data.breed);
+      setField('age_years', data.age_years, 'ปี');
+      setField('weight', data.weight, 'กก.');
+      setField('temperature', (data.temperature != null ? Number(data.temperature).toFixed(2) : null), '°C');
+      setField('timestamp', data.timestamp);
+      setStatus(data.status, data.temperature);
+      lastKey = newKey;
+    } catch (e) {
+      console.error("fetch /rfid_status error:", e);
+    }
+  }
+  clearCard();
+  setInterval(loadRFID, 3000);
+  document.getElementById('btn-clear').addEventListener('click', clearCard);
+</script>
+{% endblock %}

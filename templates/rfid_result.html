@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}ข้อมูลวัว{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3>📋 ข้อมูลวัวจาก RFID</h3>
+  <table class="table table-bordered mt-3">
+    <tr><th>RFID Tag</th><td>{{ cow.rfid_tag }}</td></tr>
+    <tr><th>ชื่อวัว</th><td>{{ cow.cow_name }}</td></tr>
+    <tr><th>เพศ</th><td>{{ cow.gender }}</td></tr>
+    <tr><th>สายพันธุ์</th><td>{{ cow.breed }}</td></tr>
+    <tr><th>วันเกิด</th><td>{{ cow.birthdate }}</td></tr>
+    <tr><th>อายุ</th><td>{{ age }} ปี</td></tr>
+    <tr><th>น้ำหนัก</th><td>{{ cow.weight }} กก.</td></tr>
+    <tr><th>อุณหภูมิล่าสุด</th><td>{{ temperature }} °C</td></tr>
+    <tr><th>เวลาที่วัดล่าสุด</th><td>{{ timestamp }}</td></tr>
+  </table>
+</div>
+{% endblock %}

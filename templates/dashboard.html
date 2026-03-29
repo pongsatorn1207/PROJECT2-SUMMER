@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}แดชบอร์ด{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-center text-gradient fw-bold">🐮 แดชบอร์ด</h2>
+
+
+  <div class="row text-center mb-4">
+    <div class="col-md-4">
+      <div class="glass-card p-3 text-light">
+        <h3>{{ data|length }}</h3>
+        <p>จำนวนวัวทั้งหมด</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card p-3 text-success fw-bold">
+        <h3>{{ normal_count }}</h3>
+        <p>อุณหภูมิปกติ</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="glass-card p-3 text-danger fw-bold">
+        <h3>{{ high_count }}</h3>
+        <p>อุณหภูมิสูง</p>
+      </div>
+    </div>
+  </div>
+
+  {% if data %}
+  <div class="row g-4" data-masonry='{"percentPosition": true}'>
+    {% for cow in data %}
+    <div class="col-sm-6 col-lg-4">
+      <div class="card glass-card shadow-lg h-100">
+        
+        {% if cow['img_rel'] %}
+        <img src="{{ url_for('static', filename=cow['img_rel']) }}"
+             class="card-img-top cow-img"
+             alt="ภาพวัว {{ cow['cow_name'] or '' }}">
+        {% endif %}
+        
+        <div class="card-body text-light">
+          <h5 class="card-title text-gradient mb-3">🐄 {{ cow.get('cow_name') or 'ไม่ระบุชื่อ' }}</h5>
+          
+          <ul class="list-unstyled mb-3">
+            <li><strong>🏷️ RFID:</strong> {{ cow['rfid_tag'] or 'ไม่ระบุ' }}</li>
+            <li>
+              <strong>🌡️ อุณหภูมิ:</strong> 
+              <span class="{% if cow['temperature'] and cow['temperature'] >= 41 %}text-danger fw-bold{% else %}text-success fw-bold{% endif %}">
+                {{ cow['temperature'] or 'ปกติ' }}{% if cow['temperature'] %} °C{% endif %}
+              </span>
+            </li>
+            <li><strong>⏰ เวลา:</strong> {{ cow['timestamp'] }}</li>
+          </ul>
+          
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('view_details', id=cow['id']) }}" class="btn btn-gradient btn-sm flex-fill">
+              📋 รายละเอียด
+            </a>
+            <form action="{{ url_for('delete_image', image_id=cow['id']) }}" method="post" 
+                  onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรูปนี้?');" class="flex-fill">
+              <button type="submit" class="btn btn-outline-danger btn-sm w-100">🗑️ ลบ</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert glass-card text-center text-light">
+    <i class="fas fa-cow me-2"></i> ยังไม่มีข้อมูลวัวที่บันทึก
+  </div>
+  {% endif %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js"></script>
+
+<style>
+
+body {
+  background: url("{{ url_for('static', filename='images/bg_cow.jpg') }}") no-repeat center center fixed;
+  background-size: cover;
+}
+
+
+.glass-card {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+}
+
+
+.text-gradient {
+  background: linear-gradient(90deg, #81b214, #b5e61d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
+.btn-gradient {
+  background: linear-gradient(to right, #81b214, #b5e61d);
+  color: white;
+  border-radius: 10px;
+  transition: 0.3s;
+}
+.btn-gradient:hover {
+  background: linear-gradient(to right, #6da80c, #a7dc0f);
+  box-shadow: 0 4px 12px rgba(129, 178, 20, 0.6);
+}
+
+
+.cow-img {
+  height: 240px;
+  object-fit: cover;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+</style>
+{% endblock %}

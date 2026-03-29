@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% block title %}รายงานข้อมูลวัวทั้งหมด{% endblock %}
+
+{% block head_extra %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+
+body {
+  background: url("{{ url_for('static', filename='images/bg_cow.jpg') }}") no-repeat center center fixed;
+  background-size: cover;
+}
+
+.glass-card {
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(12px);
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #f8f9fa;
+  padding: 25px 30px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+}
+
+
+.report-title {
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid rgba(255,255,255,0.2);
+  padding-bottom: 8px;
+}
+
+
+.form-label {
+  font-weight: 600;
+  color: #d1fae5;
+}
+
+
+.form-select, .form-control {
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+.form-select:focus, .form-control:focus {
+  border: 1px solid #81b214;
+  box-shadow: 0 0 8px rgba(129,178,20,0.6);
+}
+
+.form-select option {
+  color: black;
+  background: white;
+}
+
+
+.btn-gradient {
+  background: linear-gradient(to right, #81b214, #b5e61d);
+  color: white;
+  font-weight: 600;
+  border-radius: 10px;
+  border: none;
+  transition: 0.3s;
+}
+.btn-gradient:hover {
+  background: linear-gradient(to right, #6da80c, #a7dc0f);
+  box-shadow: 0 5px 15px rgba(129,178,20,0.6);
+}
+
+
+.btn-clear {
+  background: #95a5a6;
+  color: white;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.btn-clear:hover {
+  background: #7f8c8d;
+}
+
+
+.table-responsive {
+  border-radius: 12px;
+  overflow: hidden;
+}
+table {
+  margin-bottom: 0;
+}
+table th {
+  background: rgba(129,178,20,0.85);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+}
+table td {
+  vertical-align: middle;
+  text-align: center;
+  color: #f8f9fa;
+  background: rgba(255,255,255,0.05);
+}
+.table-striped tbody tr:nth-child(odd) {
+  background-color: rgba(255,255,255,0.07);
+}
+.table-striped tbody tr:hover {
+  background-color: rgba(129,178,20,0.25);
+}
+
+
+.badge {
+  transition: transform 0.2s;
+}
+.badge:hover {
+  transform: scale(1.05);
+}
+.bg-pink {
+  background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+  color: #5c1a2c;
+}
+.bg-primary {
+  background: linear-gradient(135deg, #74b9ff, #0984e3);
+}
+.bg-info {
+  background: #00cec9 !important;
+}
+
+
+.summary-box {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.summary-item {
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 250px;
+}
+.summary-normal {
+  background: rgba(40,167,69,0.2);
+  color: #2ecc71;
+}
+.summary-high {
+  background: rgba(220,53,69,0.2);
+  color: #e74c3c;
+}
+
+
+.stats-card {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 20px;
+  color: #fff;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="glass-card">
+    <h3 class="report-title">
+      <i class="fas fa-chart-bar"></i> รายงานข้อมูลวัวทั้งหมด
+    </h3>
+
+    
+    <form method="GET" class="row align-items-end g-3 mb-4">
+      <div class="col-md-2">
+        <label class="form-label"><i class="fas fa-cow"></i> ชื่อวัว</label>
+        <select class="form-select" name="cow_name">
+          <option value="">ทั้งหมด</option>
+          {% for name in cow_names %}
+          <option value="{{ name }}" {% if name == cow_name %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><i class="fas fa-venus-mars"></i> เพศ</label>
+        <select class="form-select" name="gender">
+          <option value="">ทั้งหมด</option>
+          <option value="ผู้" {% if gender == 'ผู้' %}selected{% endif %}>ผู้</option>
+          <option value="เมีย" {% if gender == 'เมีย' %}selected{% endif %}>เมีย</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><i class="fas fa-calendar-start"></i> วันที่เริ่ม</label>
+        <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><i class="fas fa-calendar-end"></i> วันที่สิ้นสุด</label>
+        <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label"><i class="fas fa-tag"></i> RFID</label>
+        <input type="text" class="form-control" name="rfid_tag" value="{{ rfid_tag }}">
+      </div>
+      <div class="col-md-2 d-grid gap-2">
+        <button type="submit" class="btn btn-gradient">
+          <i class="fas fa-search"></i> ค้นหา
+        </button>
+        <a href="{{ url_for('report_page') }}" class="btn btn-clear">
+          <i class="fas fa-undo"></i> ล้างค่า
+        </a>
+      </div>
+    </form>
+
+    
+    <div class="stats-card mb-4">
+      <div class="row text-center">
+        <div class="col-md-4"><h3 id="total-count">{{ results|length }}</h3><p>จำนวนวัวทั้งหมด</p></div>
+        <div class="col-md-4"><h3 id="normal-count" class="text-success">{{ normal_temp_count }}</h3><p>อุณหภูมิปกติ</p></div>
+        <div class="col-md-4"><h3 id="high-count" class="text-danger">{{ high_temp_count }}</h3><p>อุณหภูมิสูง</p></div>
+      </div>
+    </div>
+
+    
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover table-striped align-middle">
+        <thead>
+          <tr>
+            <th>id</th><th>ชื่อวัว</th><th>RFID</th><th>อุณหภูมิ</th><th>สถานะ</th>
+            <th>เวลา</th><th>เพศ</th><th>พันธุ์</th><th>น้ำหนัก</th><th>อายุ</th>
+          </tr>
+        </thead>
+        <tbody id="report-table">
+          {% for row in results %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row.cow_name or '-' }}</td>
+            <td>{{ row.rfid_tag or '-' }}</td>
+            <td>
+              {% if row.temperature %}
+                <span class="{% if row.temperature >= 41 %}text-danger fw-bold{% else %}text-success fw-bold{% endif %}">
+                  {{ "%.2f"|format(row.temperature) }} °C
+                </span>
+              {% else %}-{% endif %}
+            </td>
+            <td>
+              {% if row.status %}
+                <span class="badge {% if row.status == 'สูง' %}bg-danger{% else %}bg-success{% endif %}">
+                  {{ row.status }}
+                </span>
+              {% else %}
+                <span class="badge bg-secondary">-</span>
+              {% endif %}
+            </td>
+            <td>{{ row.timestamp or '-' }}</td>
+            <td>
+              <span class="badge {% if row.gender == 'ผู้' %}bg-primary{% else %}bg-pink{% endif %}">
+                {{ row.gender or '-' }}
+              </span>
+            </td>
+            <td>{{ row.breed or '-' }}</td>
+            <td>{{ row.weight or '-' }}</td>
+            <td>{{ row.age or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="10" class="text-center text-muted">ไม่พบข้อมูล</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('export_excel') }}?{{ request.query_string }}" class="btn btn-success btn-export">
+          <i class="fas fa-file-excel"></i> Excel
+        </a>
+        <a href="{{ url_for('download_pdf') }}?{{ request.query_string }}" class="btn btn-danger btn-export">
+          <i class="fas fa-file-pdf"></i> PDF
+        </a>
+      </div>
+      <div class="summary-box">
+        <div class="summary-item summary-normal">✔️ ปกติ: <span id="summary-normal">{{ normal_temp_count }}</span></div>
+        <div class="summary-item summary-high">⚠️ สูง: <span id="summary-high">{{ high_temp_count }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadReportData() {
+  fetch("/api/report_data")
+    .then(res => res.json())
+    .then(data => {
+      let tbody = document.getElementById("report-table");
+      tbody.innerHTML = "";
+      let normal = 0, high = 0;
+
+      data.forEach((row, i) => {
+        if (row.status === "สูง") high++; else normal++;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${i+1}</td>
+            <td>${row.cow_name || '-'}</td>
+            <td>${row.rfid_tag || '-'}</td>
+            <td>
+              ${row.temperature !== null ? 
+                `<span class="${row.temperature >= 41 ? 'text-danger fw-bold' : 'text-success fw-bold'}">
+                  ${parseFloat(row.temperature).toFixed(2)} °C
+                </span>` : '-'}
+            </td>
+            <td>
+              ${row.status 
+                ? `<span class="badge ${row.status == 'สูง' ? 'bg-danger' : 'bg-success'}">${row.status}</span>` 
+                : `<span class="badge bg-secondary">-</span>`}
+            </td>
+            <td>${row.timestamp || '-'}</td>
+            <td><span class="badge ${row.gender == 'ผู้' ? 'bg-primary' : 'bg-pink'}">${row.gender || '-'}</span></td>
+            <td>${row.breed || '-'}</td>
+            <td>${row.weight || '-'}</td>
+            <td>${row.age || '-'}</td>
+          </tr>`;
+      });
+
+      
+      document.getElementById("total-count").innerText = data.length;
+      document.getElementById("normal-count").innerText = normal;
+      document.getElementById("high-count").innerText = high;
+      document.getElementById("summary-normal").innerText = normal;
+      document.getElementById("summary-high").innerText = high;
+    });
+}
+
+
+if (!window.location.search) {
+  loadReportData(); 
+  setInterval(loadReportData, 10000); 
+}
+
+
+function checkForNewData() {
+  fetch("/check_refresh")
+    .then(res => res.json())
+    .then(data => {
+      if (data.refresh) {
+        
+        window.location.reload();
+      }
+    });
+}
+
+setInterval(checkForNewData, 5000);
+</script>
+
+{% endblock %}

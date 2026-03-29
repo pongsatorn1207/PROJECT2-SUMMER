@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}รายละเอียดวัว{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h2>รายละเอียดวัว</h2>
+  <div class="card mt-3">
+
+    {% if cow.visible_image_path %}
+  <img src="{{ url_for('static', filename=cow.visible_image_path.split('static/')[-1]) }}" 
+       alt="ภาพวัว" 
+       style="max-width: 500px; height: auto; display: block; margin: 0 auto 20px auto; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+{% else %}
+  <p class="text-muted">ไม่มีภาพวัว</p>
+{% endif %}
+
+
+    <div class="card-body">
+      <p><strong>ชื่อวัว:</strong> {{ cow.cow_name or 'ไม่ระบุ' }}</p>
+      <p><strong>RFID Tag:</strong> {{ cow.rfid_tag or 'ไม่ระบุ' }}</p>
+      <p><strong>อุณหภูมิ:</strong> {{ cow.temperature }} °C</p>
+      <p><strong>วันเวลา:</strong> {{ cow.timestamp }}</p>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">กลับ</a>
+    </div>
+  </div>
+
+  {# debug ชั่วคราว (ถ้าต้องการ): #}
+  {# <small class="text-muted">raw={{ cow.visible_image_path or cow.image_path }} | img_rel={{ cow.img_rel }}</small> #}
+</div>
+{% endblock %}

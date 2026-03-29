@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}จัดการผู้ใช้{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+  <div class="glass-card p-4">
+    
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+      <h4 class="mb-0 text-white"><i class="bi bi-people-fill"></i> จัดการผู้ใช้</h4>
+      <a href="{{ url_for('add_user') }}" class="btn btn-gradient btn-sm fw-bold">
+        <i class="bi bi-person-plus"></i> เพิ่มข้อมูลผู้ใช้
+      </a>
+    </div>
+
+    
+    <div class="table-responsive">
+      <table class="table table-hover table-striped align-middle text-center">
+        <thead>
+          <tr>
+            <th class="text-white">ชื่อผู้ใช้</th>
+            <th class="text-white">ชื่อจริง</th>
+            <th class="text-white">เบอร์โทร</th>
+            <th class="text-white">วันเกิด</th>
+            <th class="text-white">ที่อยู่</th>
+            <th class="text-white">สิทธิ์การใช้งาน</th>
+            <th class="text-white">การจัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, info in users.items() %}
+            <tr>
+              <td class="fw-bold text-dark">{{ name }}</td>
+              <td>{{ info.fullname }}</td>
+              <td>{{ info.phone }}</td>
+              <td>{{ info.birthdate }}</td>
+              <td>{{ info.address }}</td>
+
+              
+              <td>
+                {% if info.role == 'superadmin' %}
+                  <span class="badge bg-danger px-3 py-2">Superadmin</span>
+                {% elif info.role == 'admin' %}
+                  <span class="badge bg-primary px-3 py-2">Admin</span>
+                {% else %}
+                  <span class="badge bg-secondary px-3 py-2">User</span>
+                {% endif %}
+              </td>
+
+              
+              <td>
+                {% if info.role != 'superadmin' %}
+                  <a class="btn btn-warning btn-sm me-1" href="{{ url_for('edit_user', username=name) }}">
+                    <i class="bi bi-pencil-square"></i> แก้ไข
+                  </a>
+                  <a class="btn btn-danger btn-sm" href="{{ url_for('delete_user', username=name) }}"
+                     onclick="return confirm('ยืนยันการลบ {{ name }}?')">
+                    <i class="bi bi-trash"></i> ลบ
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-muted py-4">ยังไม่มีผู้ใช้ในระบบ</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+
+.glass-card {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+
+.btn-gradient {
+  background: linear-gradient(to right, #81b214, #b5e61d);
+  color: white;
+  border: none;
+  transition: 0.3s;
+}
+.btn-gradient:hover {
+  background: linear-gradient(to right, #6da80c, #a7dc0f);
+  box-shadow: 0 5px 15px rgba(129,178,20,0.6);
+}
+
+
+.table thead th {
+  background: rgba(129,178,20,0.8);
+  color: #fff !important;
+  font-weight: 600;
+  border: none;
+}
+.table tbody td {
+  color: #212529;
+}
+.table-striped tbody tr:nth-child(odd) {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+.table-striped tbody tr:nth-child(even) {
+  background-color: rgba(245, 245, 245, 0.8);
+}
+.table-striped tbody tr:hover {
+  background-color: rgba(129,178,20,0.2);
+  transition: background-color 0.2s;
+}
+</style>
+
+{% endblock %}
